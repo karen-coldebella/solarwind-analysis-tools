@@ -8,7 +8,6 @@ import matplotlib.dates as mdates
 from matplotlib.ticker import FuncFormatter, NullLocator
 from matplotlib.ticker import ScalarFormatter
 
-
 # 1 INTERVALO DE TEMPO
 # === Definir intervalo de tempo desejado ===
 start_time = datetime(2013, 8, 27, 0, 0)

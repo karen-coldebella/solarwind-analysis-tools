@@ -1,0 +1,18 @@
+﻿name: solarwind-analysis-tools
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.12
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - xarray
+  - seaborn
+  - pip
+  - pip:
+      - cdasws==1.8.18
+      - cdflib==1.3.4
+      - missingno==0.5.2
