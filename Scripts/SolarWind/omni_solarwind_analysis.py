@@ -11,15 +11,13 @@ August 2025
 #%%
 
 import os
-import cdflib
-import numpy as np
-import pandas as pd
 from datetime import datetime
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-from matplotlib.ticker import FuncFormatter, ScalarFormatter
+from matplotlib.ticker import ScalarFormatter
 
 from solarwind_tools.config import DATA_DIR, FIGURES_DIR
+from solarwind_tools.omni import read_omni
 
 #%%
 # 1 INTERVALO DE TEMPO
@@ -28,88 +26,15 @@ end_time = datetime(2014, 12, 23, 0, 0)
 
 
 # 2 CAMINHO E ARQUIVO OMNI
-caminho = DATA_DIR / 'OMNI'
 # Arquivo mensal com os dados de dezembro de 2014
-arquivo_omni = 'omni_hro2_1min_20141201_v01.cdf'
-caminho_arquivo_omni = os.path.join(caminho, arquivo_omni)
+arquivo_omni = DATA_DIR / 'OMNI' / 'omni_hro2_1min_20141201_v01.cdf'
 
 
-# 3 ABRIR ARQUIVO OMNI
-cdf_omni = cdflib.CDF(caminho_arquivo_omni)
-# Exibir variáveis
-print(cdf_omni.cdf_info().rVariables)
-print(cdf_omni.cdf_info().zVariables)
-
-
-# 4 EXTRACAO VARIÁVEIS OMNI
-epoch_raw_omni = cdf_omni.varget('Epoch')
-epoch_omni = cdflib.cdfepoch.to_datetime(epoch_raw_omni)
-epoch_np_omni = np.array(epoch_omni, dtype='datetime64[ns]')
-
-SYMH_index = cdf_omni.varget('SYM_H')
-AE_index = cdf_omni.varget('AE_INDEX')
-flow_speed = cdf_omni.varget('flow_speed')
-proton_density = cdf_omni.varget('proton_density')
-temperature = cdf_omni.varget('T')
-
-# Campo magnético componentes
-Bz = cdf_omni.varget('BZ_GSE')
-Bx = cdf_omni.varget('BX_GSE')
-By = cdf_omni.varget('BY_GSE')
-
-# B total (magnitude do campo B) 
-Btotal = cdf_omni.varget('F')
-
-# Beta do plasma
-beta_plasma = cdf_omni.varget('Beta')
-
-# Alpha ratio: no seu arquivo OMNI a variável que pode se aproximar é 'NaNp_Ratio'
-# que é a razão de densidade de Na (alfa) para Np (prótons)
-alpha_ratio = cdf_omni.varget('NaNp_Ratio')
-
-
-# 5 TRATAMENTO DOS DADOS
-fill_values = [-1.00e+31, 99999.898438, 999.98999, 9999999.0, 9.999, 9999.990234]  # adiciona o novo valor que aparece
-
-def clean_data(array):
-    for val in fill_values:
-        array = np.where(np.isclose(array, val, atol=1e-5), np.nan, array)
-    return array
-
-# Limpar dados espúrios OMNI
-SYMH_index = clean_data(SYMH_index)
-AE_index = clean_data(AE_index)
-flow_speed = clean_data(flow_speed)
-proton_density = clean_data(proton_density)
-temperature = clean_data(temperature)
-
-Bx = clean_data(Bx)
-By = clean_data(By)
-Bz = clean_data(Bz)
-Btotal = clean_data(Btotal)
-
-beta_plasma = clean_data(beta_plasma)
-alpha_ratio = clean_data(alpha_ratio)
-
-
-
-# 6 TRANSFORMAR DADOS TRATADOS EM DATAFRAME OMNI
-df_omni = pd.DataFrame({
-    'SYMH_index': SYMH_index,
-    'AE_index': AE_index,
-    'flow_speed': flow_speed,
-    'proton_density': proton_density,
-    'temperature': temperature,
-    'Bx': Bx,
-    'By': By,
-    'Bz': Bz,
-    'Btotal': Btotal,
-    'beta_plasma': beta_plasma,
-    'alpha_ratio': alpha_ratio
-}, index=pd.to_datetime(epoch_np_omni))
+# 3 LER OS DADOS (valores de preenchimento viram NaN)
+df_omni = read_omni(arquivo_omni)
 
 #%%
-# 7 CRIAR OS GRÁFICOS
+# 4 CRIAR OS GRÁFICOS
 
 # Filtrar df_omni pelo intervalo de tempo desejado
 df_plot = df_omni[(df_omni.index >= start_time) & (df_omni.index <= end_time)]

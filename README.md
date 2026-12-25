@@ -9,13 +9,14 @@ radiation belts, using public NASA data from OMNI and the Van Allen Probes (RBSP
 
 *Van Allen Probe B, 2–3 October 2013. From top to bottom: SYM-H index, electron density,
 ULF wave power (compressional magnetic and poloidal electric), chorus wave power and wave
-normal angle, EMIC wave power, and 2.1 MeV electron pitch-angle distribution.*
+normal angle, EMIC wave power, and 2.00 MeV electron pitch-angle distribution.*
 
 ## What it does
 
 | Script | Result | Data |
 |---|---|---|
 | `Scripts/VanAllenProbes/rbsp_multipanel.py` | Waves and energetic electrons seen by one probe | Downloaded from CDAWeb |
+| `Scripts/VanAllenProbes/rbsp_mageis_multipanel.py` | MagEIS electrons with chorus, EMIC and ULF waves in five panels | Downloaded from CDAWeb |
 | `Scripts/SolarWind/precipitation_solar_wind_omni.py` | Solar wind and geomagnetic indices, with ICME arrivals marked | Downloaded from CDAWeb |
 | `Scripts/SolarWind/omni_solarwind_analysis.py` | Nine solar wind parameters, including plasma beta and alpha ratio | Local OMNI file |
 
@@ -54,6 +55,8 @@ Figures are saved in `Figures/`. The period, the panels and the probe are set at
 `omni_solarwind_analysis.py` reads a file from `Data/OMNI/`. Download
 [`omni_hro2_1min_20141201_v01.cdf`](https://cdaweb.gsfc.nasa.gov/pub/data/omni/omni_cdaweb/hro2_1min/2014/)
 there before running it.
+
+The reading, signal processing and plotting code shared by the scripts is in `src/solarwind_tools/`.
 
 ### Using other folders
 
