@@ -19,6 +19,8 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from matplotlib.ticker import FuncFormatter, ScalarFormatter
 
+from solarwind_tools.config import DATA_DIR, FIGURES_DIR
+
 #%%
 # 1 INTERVALO DE TEMPO
 start_time = datetime(2018, 10, 7, 0, 0)
@@ -26,7 +28,7 @@ end_time = datetime(2018, 10, 8, 0, 0)
 
 
 # 2 CAMINHO E ARQUIVO OMNI
-caminho = r'C:\Users\karen\Programas\solarwind-analysis-tools\Data\OMNI'
+caminho = DATA_DIR / 'OMNI'
 #O arquivo contém dados de 28 de maio a 05 de setembro de 2013
 #cobrindo o período em que houveram CIR enquanto THE e VAP estavam com apogeu no lado noturno da magnetosfera
 arquivo_omni = 'omni_hro2_1min_20141201_v01.cdf'
@@ -212,7 +214,7 @@ plt.tight_layout()
 for ax in axs:
     ax.grid(which='both', linestyle='--', linewidth=0.5)
 
-output_folder = r'C:\Users\karen\Programas\solarwind-analysis-tools\Figures'
+output_folder = FIGURES_DIR
 os.makedirs(output_folder, exist_ok=True)
 
 output_file = os.path.join(output_folder, 'OMNI_ICME_20141221.png')

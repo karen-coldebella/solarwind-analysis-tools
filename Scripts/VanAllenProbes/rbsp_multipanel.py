@@ -29,6 +29,8 @@ from cdasws.datarepresentation import DataRepresentation
 import matplotlib.ticker as mticker
 import matplotlib.transforms as mtransforms
 
+from solarwind_tools.config import FIGURES_DIR
+
 
 FS = 14   # base font size: raise or lower this one number to rescale everything
 plt.rcParams.update({
@@ -563,7 +565,8 @@ def main():
 
     fmt_f = lambda s: pd.Timestamp(s).strftime("%Y%m%d_%H%M")
     fname = f"rbsp_multipanel_{PROBE}_{fmt_f(T0)}_{fmt_f(T1)}.png"
-    fig.savefig(fname, dpi=200, bbox_inches="tight")
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIGURES_DIR / fname, dpi=200, bbox_inches="tight")
     print("saved", fname)
 
 
@@ -634,6 +637,8 @@ from cdasws import CdasWs
 from cdasws.datarepresentation import DataRepresentation
 import matplotlib.ticker as mticker
 import matplotlib.transforms as mtransforms
+
+from solarwind_tools.config import FIGURES_DIR
 
 
 # ============================================================================
@@ -1440,7 +1445,8 @@ def main():
     # ---- salva ----
     fmt_f = lambda s: pd.Timestamp(s).strftime("%Y%m%d_%H%M")
     fname = f"rbsp_multipanel_{PROBE}_{fmt_f(T0)}_{fmt_f(T1)}.png"
-    fig.savefig(fname, dpi=200, bbox_inches="tight")
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIGURES_DIR / fname, dpi=200, bbox_inches="tight")
     print("saved", fname)
 
 

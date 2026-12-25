@@ -15,6 +15,7 @@ Thumbs.db
 # Figures and generated images
 *.png
 *.PNG
+!docs/images/*.png
 
 # Virtual environments
 .venv/
@@ -23,3 +24,10 @@ env/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Python packaging and tests
+*.egg-info/
+.pytest_cache/
+
+# Per-computer folder locations
+local_paths.toml

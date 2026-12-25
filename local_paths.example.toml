@@ -1,0 +1,8 @@
+# Copy this file to local_paths.toml and edit it on each computer.
+# local_paths.toml is ignored by Git. Use forward slashes, on Windows too.
+#
+# macOS example:    data_dir = "~/Library/CloudStorage/GoogleDrive-<account>/My Drive/solarwind/Data"
+# Windows example:  data_dir = "G:/My Drive/solarwind/Data"
+
+data_dir = "Data"
+figures_dir = "Figures"

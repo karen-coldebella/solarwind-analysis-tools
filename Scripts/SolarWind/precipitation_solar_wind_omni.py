@@ -24,13 +24,14 @@ Inclui:
 
 import re
 from io import StringIO
-from pathlib import Path
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import pandas as pd
 import requests
+
+from solarwind_tools.config import FIGURES_DIR
 
 
 # =============================================================================
@@ -115,7 +116,7 @@ TITLE_Y = 0.97
 # -------------------------------------------------------------------------
 
 SAVE_FIGURE = True
-OUTPUT_DIR = Path("figures")
+OUTPUT_DIR = FIGURES_DIR
 
 FIGURE_NAME = (
     f"omni_{START_DATE}_{END_DATE}_{RESOLUTION}.png"
