@@ -1,6 +1,6 @@
 """
 Reading and processing OMNI Web CDF data, manually downloaded from
-https://cdaweb.gsfc.nasa.gov/. Data covers the period from 2013-05-30 to 2013-06-02.
+https://cdaweb.gsfc.nasa.gov/. Default event: ICME of 2014-12-21.
 Includes solar wind parameters, magnetic field components, geomagnetic indices, and alpha ratio (NaNp_Ratio).
 
 PySPEDAS was not used because the alpha-ratio variable is not available when downloading data through it.
@@ -23,14 +23,13 @@ from solarwind_tools.config import DATA_DIR, FIGURES_DIR
 
 #%%
 # 1 INTERVALO DE TEMPO
-start_time = datetime(2018, 10, 7, 0, 0)
-end_time = datetime(2018, 10, 8, 0, 0)
+start_time = datetime(2014, 12, 21, 0, 0)
+end_time = datetime(2014, 12, 23, 0, 0)
 
 
 # 2 CAMINHO E ARQUIVO OMNI
 caminho = DATA_DIR / 'OMNI'
-#O arquivo contém dados de 28 de maio a 05 de setembro de 2013
-#cobrindo o período em que houveram CIR enquanto THE e VAP estavam com apogeu no lado noturno da magnetosfera
+# Arquivo mensal com os dados de dezembro de 2014
 arquivo_omni = 'omni_hro2_1min_20141201_v01.cdf'
 caminho_arquivo_omni = os.path.join(caminho, arquivo_omni)
 
@@ -202,6 +201,7 @@ axs[8].set_xlabel('Time (UT)', fontsize=14)
 
 #Configura as ticks no eixo x
 axs[8].xaxis.set_major_locator(mdates.DayLocator())           # marcações maiores à meia-noite
+axs[8].xaxis.set_major_formatter(mdates.DateFormatter('\n%Y-%m-%d'))  # data abaixo das horas
 axs[8].xaxis.set_minor_locator(mdates.HourLocator(byhour=[3, 6, 9, 12, 15, 18, 21]))
 axs[8].xaxis.set_minor_formatter(mdates.DateFormatter('%H:%M'))
 axs[8].text(0.02, 0.85, '(i)', transform=axs[8].transAxes, fontsize=14, fontweight='bold')

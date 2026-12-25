@@ -1,101 +1,83 @@
 # Solar Wind Analysis Tools
 
-Tools for analyzing solar wind conditions using data from the ACE (Advanced Composition Explorer) mission and OMNIweb data.  
-This repository provides Python scripts to load, process, and visualize key solar wind parameters such as magnetic field intensity, solar wind speed, proton density, and more.
+[![tests](https://github.com/karen-coldebella/solarwind-analysis-tools/actions/workflows/tests.yml/badge.svg)](https://github.com/karen-coldebella/solarwind-analysis-tools/actions/workflows/tests.yml)
 
----
+Python tools to study how the solar wind drives geomagnetic storms and the Earth's
+radiation belts, using public NASA data from OMNI and the Van Allen Probes (RBSP).
 
-## Features
+![Van Allen Probe B during the storm of 2 October 2013](docs/images/rbsp_b_storm_2013-10-02.png)
 
-- Reads CDF data files from ACE (MAG and SWEPAM instruments) and OMNI.
-- Processes solar wind data for specific time intervals.
-- Generates and saves plots for scientific analysis and reporting.
+*Van Allen Probe B, 2–3 October 2013. From top to bottom: SYM-H index, electron density,
+ULF wave power (compressional magnetic and poloidal electric), chorus wave power and wave
+normal angle, EMIC wave power, and 2.1 MeV electron pitch-angle distribution.*
 
----
+## What it does
 
-## Download the data
-https://cdaweb.gsfc.nasa.gov/
+| Script | Result | Data |
+|---|---|---|
+| `Scripts/VanAllenProbes/rbsp_multipanel.py` | Waves and energetic electrons seen by one probe | Downloaded from CDAWeb |
+| `Scripts/SolarWind/precipitation_solar_wind_omni.py` | Solar wind and geomagnetic indices, with ICME arrivals marked | Downloaded from CDAWeb |
+| `Scripts/SolarWind/omni_solarwind_analysis.py` | Nine solar wind parameters, including plasma beta and alpha ratio | Local OMNI file |
 
-
-## Requirements
-
-- Python 3.9 or later
-- Required Python packages:
-  - `pandas`
-  - `matplotlib`
-  - `cdflib`
-
-### Install with pip:
-
-```bash
-pip install pandas matplotlib cdflib
-```
-
-### Or, if using a Conda environment:
-
-```bash
-conda install pandas matplotlib -c conda-forge
-pip install cdflib
-```
-
----
+<table>
+<tr>
+<td width="50%"><img src="docs/images/omni_icmes_2015-06.png" alt="Solar wind and geomagnetic indices, June 2015"></td>
+<td width="50%"><img src="docs/images/omni_icme_2014-12-21.png" alt="Solar wind parameters, December 2014"></td>
+</tr>
+<tr>
+<td>Three ICME arrivals, June 2015</td>
+<td>ICME of 21 December 2014</td>
+</tr>
+</table>
 
 ## Installation
 
-Clone this repository to your local machine:
+Requires [conda](https://docs.conda.io/). The same commands work on Windows and macOS:
 
 ```bash
-git clone https://github.com/yourusername/solarwind-analysis-tools.git
+git clone https://github.com/karen-coldebella/solarwind-analysis-tools.git
 cd solarwind-analysis-tools
-```
-
-Activate your environment (if applicable):
-
-```bash
+conda env create -f environment.yml
 conda activate solarwind-analysis-tools
 ```
 
-Ensure the required libraries are installed (see section above).
-
----
-
 ## Usage
 
-To run the main analysis script:
+This example downloads its own data:
 
 ```bash
-python ace_solarwind_analysis.py
+python Scripts/SolarWind/precipitation_solar_wind_omni.py
 ```
 
-By default, it processes the available CDF files in the `solarwind-data` directory and generates plots saved in the `Figures` folder.
+Figures are saved in `Figures/`. The period, the panels and the probe are set at the top of each script.
 
----
+`omni_solarwind_analysis.py` reads a file from `Data/OMNI/`. Download
+[`omni_hro2_1min_20141201_v01.cdf`](https://cdaweb.gsfc.nasa.gov/pub/data/omni/omni_cdaweb/hro2_1min/2014/)
+there before running it.
 
-## Project Structure
+### Using other folders
 
-```
-solarwind-analysis-tools/
-├── ace_solarwind_analysis.py       # Main analysis script
-├── README.md                       # Project description
-├── LICENSE                         # License information
-├── Figures/                        # Output plots
-│   └── May30.png
-├── solarwind-data/                 # Input data (CDF files)
-│   ├── ac_h0s_mfi_*.cdf
-│   ├── ac_h0s_swe_*.cdf
-│   └── omni_hro2s_*.cdf
-└── .gitignore
+To keep data and figures elsewhere, such as a synced drive, copy `local_paths.example.toml`
+to `local_paths.toml` and edit it. Git ignores this file, so each computer keeps its own.
+
+## Tests
+
+```bash
+python -m pytest
 ```
 
----
+The tests need neither data files nor an internet connection.
+GitHub Actions runs them on macOS and Windows.
+
+## Data sources
+
+[NASA CDAWeb](https://cdaweb.gsfc.nasa.gov/): OMNI (solar wind and geomagnetic indices) and
+Van Allen Probes EMFISIS, EFW and ECT (MagEIS, REPT). Data files are not stored in this repository.
 
 ## Author
 
-Developed by **Karen Ferreira**  
-📧 karen.coldebella@gmail.com
-
----
+**Karen Ferreira** · karen.coldebella@gmail.com
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE)
