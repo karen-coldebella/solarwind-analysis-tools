@@ -43,7 +43,7 @@ from solarwind_tools.config import FIGURES_DIR
 # -------------------------------------------------------------------------
 
 # Tamanho global das fontes
-FONT_SIZE = 14
+FONT_SIZE = 16
 
 # Distância dos labels do eixo Y em relação aos painéis
 Y_LABEL_PAD = 10
@@ -92,8 +92,9 @@ PANELS = ["b_gsm", "speed", "pdyn", "ae", "SYM_H"]
 
 ICME_ARRIVALS = {
     "(i)": "2015-06-21 17:00",
-    "(ii)": "2015-06-22 18:33",
-    "(iii)": "2015-06-24 13:29",
+    "(ii)": "2015-06-22 05:30",
+    "(iii)": "2015-06-22 18:33",
+    "(iv)": "2015-06-24 13:29",
 }
 
 # Aparência das linhas verticais
