@@ -18,6 +18,7 @@ normal angle, EMIC wave power, and 2.00 MeV electron pitch-angle distribution.*
 | `Scripts/VanAllenProbes/rbsp_multipanel.py` | Waves and energetic electrons seen by one probe | Downloaded from CDAWeb |
 | `Scripts/VanAllenProbes/rbsp_mageis_multipanel.py` | MagEIS electrons with chorus, EMIC and ULF waves in five panels | Downloaded from CDAWeb |
 | `Scripts/SolarWind/precipitation_solar_wind_omni.py` | Solar wind and geomagnetic indices, with ICME arrivals marked | Downloaded from CDAWeb |
+| `Scripts/SolarWind/interplanetary_events.py` | Table of the CMEs, shocks, ICMEs, high speed streams, storms and radiation belt enhancements of a period | Downloaded from DONKI, Richardson & Cane and CDAWeb |
 | `Scripts/SolarWind/omni_solarwind_analysis.py` | Nine solar wind parameters, including plasma beta and alpha ratio | Local OMNI file |
 
 <table>
@@ -56,6 +57,21 @@ Figures are saved in `Figures/`. The period, the panels and the probe are set at
 [`omni_hro2_1min_20141201_v01.cdf`](https://cdaweb.gsfc.nasa.gov/pub/data/omni/omni_cdaweb/hro2_1min/2014/)
 there before running it.
 
+### Events of a period
+
+```bash
+python Scripts/SolarWind/interplanetary_events.py 2015-07-20 2015-07-26
+```
+
+Prints a summary and saves a table in `Data/Events/`, with the source of each event. When reading it:
+
+- An event missing from one source may still have happened. The storm of 23 July 2015
+  (Dst −72 nT) is found in OMNI but is not in DONKI.
+- DONKI shocks and streams are timed at the L1 spacecraft, not at the Earth.
+- DONKI radiation belt enhancements are alerts from geostationary orbit (GOES).
+
+Downloads are reused for 30 days, or one day for recent periods; `--refresh` forces new ones.
+
 The reading, signal processing and plotting code shared by the scripts is in `src/solarwind_tools/`.
 
 ### Using other folders
@@ -76,6 +92,11 @@ GitHub Actions runs them on macOS and Windows.
 
 [NASA CDAWeb](https://cdaweb.gsfc.nasa.gov/): OMNI (solar wind and geomagnetic indices) and
 Van Allen Probes EMFISIS, EFW and ECT (MagEIS, REPT). Data files are not stored in this repository.
+
+[CCMC DONKI](https://ccmc.gsfc.nasa.gov/DONKI/): space weather events.
+
+[Richardson & Cane](https://izw1.caltech.edu/ACE/ASC/DATA/level3/icmetable2.htm): near-Earth ICMEs
+(cite DOI [10.7910/DVN/C2MHTH](https://doi.org/10.7910/DVN/C2MHTH)).
 
 ## Author
 

@@ -12,6 +12,9 @@ Thumbs.db
 *.hdf
 *.h5
 
+# Event tables and downloads (interplanetary_events.py)
+/Data/Events/
+
 # Figures and generated images
 *.png
 *.PNG
