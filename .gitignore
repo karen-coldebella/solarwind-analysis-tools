@@ -15,6 +15,9 @@ Thumbs.db
 # Event tables and downloads (interplanetary_events.py)
 /Data/Events/
 
+# Downloads kept by precipitation_solar_wind_omni.py
+/Data/SolarWind/
+
 # Figures and generated images
 *.png
 *.PNG

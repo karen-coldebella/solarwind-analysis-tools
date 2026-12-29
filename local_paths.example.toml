@@ -6,3 +6,7 @@
 
 data_dir = "Data"
 figures_dir = "Figures"
+
+# User name of your SuperMAG account (free, https://supermag.jhuapl.edu/),
+# needed for the SME and SML indices
+supermag_user = ""

@@ -4,14 +4,23 @@
 plot_omni_solar_wind.py
 -----------------------
 Plota dados do vento solar e índices geomagnéticos do OMNI
-(baixados do CDAWeb via API HAPI).
+(baixados do CDAWeb via API HAPI) e do SuperMAG.
+
+Os índices SME e SML exigem uma conta gratuita no SuperMAG
+(https://supermag.jhuapl.edu/). Informe o nome de usuário em
+local_paths.toml: supermag_user = "<usuário>"
+
+Os dados baixados ficam em Data/SolarWind/ e são reutilizados nas
+próximas vezes.
 
 Painéis:
   a) Bx, By, Bz (GSM)
   b) Velocidade do vento solar
   c) Pressão dinâmica
-  d) Índice AE
-  e) Índice SYM-H
+  d) Índice SME (SuperMAG)
+  e) Índice SML (SuperMAG)
+  f) Índice Kp
+  g) Índice SYM-H
 
 Inclui:
   - Configuração global do tamanho das fontes.
@@ -31,7 +40,9 @@ from matplotlib.lines import Line2D
 import pandas as pd
 import requests
 
-from solarwind_tools.config import FIGURES_DIR
+from solarwind_tools.cache import cached_columns
+from solarwind_tools.config import DATA_DIR, FIGURES_DIR, SUPERMAG_USER
+from solarwind_tools.supermag import fetch_indices
 
 
 # =============================================================================
@@ -77,11 +88,21 @@ START_DATE = "2015-06-21"
 END_DATE = "2015-06-26"
 
 # -------------------------------------------------------------------------
+# Dados salvos no computador
+# -------------------------------------------------------------------------
+
+CACHE_DIR = DATA_DIR / "SolarWind"
+
+# True baixa tudo de novo, mesmo que os dados já estejam salvos
+REFRESH_DATA = False
+
+# -------------------------------------------------------------------------
 # Painéis
 # -------------------------------------------------------------------------
 
-# Opções: "b_gsm", "speed", "pdyn", "ae", "SYM_H"
-PANELS = ["b_gsm", "speed", "pdyn", "ae", "SYM_H"]
+# Opções: "b_gsm", "speed", "pdyn", "ae", "sme", "sml", "kp", "SYM_H"
+# "sme" e "sml" têm sempre resolução de 1 min; "kp" é um valor a cada 3 h
+PANELS = ["b_gsm", "speed", "pdyn", "sme", "sml", "kp", "SYM_H"]
 
 # -------------------------------------------------------------------------
 # Chegadas das ICMEs
@@ -148,6 +169,7 @@ VAR_PATTERNS = {
     "speed": r"^(flow_speed|v\d*)$",
     "pdyn": r"press",
     "ae": r"^ae(_index)?\d*$",
+    "kp": r"^kp\d*$",
     "SYM_H": r"^SYM_H\d*$",
 }
 
@@ -156,6 +178,9 @@ PANEL_NEEDS = {
     "speed": [("speed", "main")],
     "pdyn": [("pdyn", "main")],
     "ae": [("ae", "main")],
+    "sme": [("SME", "supermag")],
+    "sml": [("SML", "supermag")],
+    "kp": [("kp", "hourly")],
     "SYM_H": [("SYM_H", "main")],
 }
 
@@ -299,27 +324,51 @@ def fetch_variables(dataset_id, info, var_names, start, stop):
     return df
 
 
+def download_omni(dataset_id, quantities, start, stop):
+    """Baixa as grandezas de um dataset OMNI, com os nomes usados aqui."""
+
+    info = hapi_info(dataset_id)
+
+    names = {
+        find_variable(info, quantity): quantity
+        for quantity in quantities
+    }
+
+    # O HAPI devolve as colunas na ordem do dataset
+    ordered = [
+        p["name"]
+        for p in info["parameters"]
+        if p["name"] in names
+    ]
+
+    print(f"Baixando de {dataset_id}: {ordered}")
+
+    df = fetch_variables(dataset_id, info, ordered, start, stop)
+
+    return df.rename(columns=names)
+
+
+def download_supermag(quantities, start, stop):
+    """Baixa os índices do SuperMAG."""
+
+    print(f"Baixando do SuperMAG: {quantities}")
+
+    return fetch_indices(SUPERMAG_USER, start, stop, quantities)
+
+
 def load_data():
-    """Baixa os dados necessários para os painéis selecionados."""
+    """Lê os dados dos painéis, baixando só o que não está salvo."""
 
     start = pd.Timestamp(START_DATE)
     stop = pd.Timestamp(END_DATE) + pd.Timedelta(days=1)
 
-    main_id = get_dataset_id(
-        RESOLUTION,
-        DATA_VERSION,
-    )
-
-    print(f"Dataset principal: {main_id}")
-
-    info_main = hapi_info(main_id)
-
-    info_hourly = None
-
-    wanted = {
-        "main": [],
-        "hourly": [],
+    datasets = {
+        "main": get_dataset_id(RESOLUTION, DATA_VERSION),
+        "hourly": HOURLY_ID,
+        "supermag": "SuperMAG",
     }
+
+    wanted = {}
 
     for panel in PANELS:
 
@@ -334,72 +383,28 @@ def load_data():
             if source == "hourly" and RESOLUTION == "hourly":
                 source = "main"
 
-            if source == "main":
+            quantities = wanted.setdefault(source, [])
 
-                name = find_variable(
-                    info_main,
-                    quantity,
-                )
-
-            else:
-
-                if info_hourly is None:
-                    info_hourly = hapi_info(HOURLY_ID)
-
-                name = find_variable(
-                    info_hourly,
-                    quantity,
-                )
-
-            if (quantity, name) not in wanted[source]:
-                wanted[source].append((quantity, name))
+            if quantity not in quantities:
+                quantities.append(quantity)
 
     frames = {}
 
-    if wanted["main"]:
+    for source, quantities in wanted.items():
 
-        names = [
-            n for _, n in wanted["main"]
-        ]
+        dataset_id = datasets[source]
 
-        print(f"Baixando de {main_id}: {names}")
+        def download(missing):
+            if source == "supermag":
+                return download_supermag(missing, start, stop)
+            return download_omni(dataset_id, missing, start, stop)
 
-        df = fetch_variables(
-            main_id,
-            info_main,
-            names,
-            start,
+        frames[source] = cached_columns(
+            CACHE_DIR / f"{dataset_id}_{START_DATE}_{END_DATE}.csv",
+            quantities,
             stop,
-        )
-
-        frames["main"] = df.rename(
-            columns={
-                n: q
-                for q, n in wanted["main"]
-            }
-        )
-
-    if wanted["hourly"]:
-
-        names = [
-            n for _, n in wanted["hourly"]
-        ]
-
-        print(f"Baixando de {HOURLY_ID}: {names}")
-
-        df = fetch_variables(
-            HOURLY_ID,
-            info_hourly,
-            names,
-            start,
-            stop,
-        )
-
-        frames["hourly"] = df.rename(
-            columns={
-                n: q
-                for q, n in wanted["hourly"]
-            }
+            download,
+            refresh=REFRESH_DATA,
         )
 
     return frames
@@ -582,6 +587,43 @@ def make_plot(frames):
                 labelpad=Y_LABEL_PAD,
             )
 
+        elif panel in ("sme", "sml"):
+
+            ax.plot(
+                get_series(frames, panel.upper()),
+                color="k",
+                lw=0.8,
+            )
+
+            ax.set_ylabel(
+                f"{panel.upper()} [nT]",
+                labelpad=Y_LABEL_PAD,
+            )
+
+        elif panel == "kp":
+
+            # O OMNI repete o Kp nas 3 horas do intervalo e o guarda
+            # multiplicado por 10 (5- é 47)
+            kp = get_series(frames, "kp").resample("3h").first() / 10
+
+            ax.bar(
+                kp.index,
+                kp,
+                width=pd.Timedelta(hours=3),
+                align="edge",
+                color="0.6",
+                edgecolor="k",
+                lw=0.5,
+            )
+
+            ax.set_ylim(0, 9)
+            ax.set_yticks([0, 3, 6, 9])
+
+            ax.set_ylabel(
+                "Kp",
+                labelpad=Y_LABEL_PAD,
+            )
+
         elif panel == "SYM_H":
 
             ax.plot(
@@ -604,13 +646,15 @@ def make_plot(frames):
 
         ax.grid(alpha=0.3)
 
-        # Identificação dos painéis
+        # Identificação dos painéis (embaixo no SML, cuja curva fica no topo)
+        at_bottom = panel == "sml"
+
         ax.text(
             0.01,
-            0.92,
+            0.08 if at_bottom else 0.92,
             f"({letters[i]})",
             transform=ax.transAxes,
-            va="top",
+            va="bottom" if at_bottom else "top",
             fontweight="bold",
             fontsize=FONT_SIZE,
         )
@@ -644,8 +688,10 @@ def make_plot(frames):
     # Título geral
     # -----------------------------------------------------------------
 
+    sources = "OMNI / SuperMAG" if "supermag" in frames else "OMNI"
+
     fig.suptitle(
-        f"OMNI – {START_DATE} to {END_DATE}",
+        f"{sources} – {START_DATE} to {END_DATE}",
         y=TITLE_Y,
         fontsize=FONT_SIZE,
     )
